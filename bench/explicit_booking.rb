@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require "spin_move"
 
 # SpinMove explicit operation candidate for isolated booking benchmarks.

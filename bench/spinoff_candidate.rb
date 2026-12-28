@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # SpinMove::Spinoff transaction booking candidate (same two-write + rollback guarantees).
 require "spinoff"
 require "spin_move"

@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # Spinoff integration parity test: commit, early refusal, late rollback (undoing both writes),
 # nested savepoints (inner rollback + outer commit, inner rollback + outer rollback, inner commit + outer rollback),
 # and unexpected exception propagation. Runs on CRuby and natively on Spinel.

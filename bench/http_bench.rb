@@ -1,6 +1,4 @@
 #!/usr/bin/env ruby
-# frozen_string_literal: true
-
 # HTTP benchmark comparing handwritten Road booking endpoint vs SpinMove + SpinMove::Spinoff
 # using Road's benchmark metrics (req/s, CPU cores, req/CPU-s, p99 latency, RSS) on both:
 #   1. POST /api/workshops/1/bookings (two-write booking + confirmation transaction)

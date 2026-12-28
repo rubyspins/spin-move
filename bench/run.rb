@@ -1,6 +1,4 @@
 #!/usr/bin/env ruby
-# frozen_string_literal: true
-
 # Statistical benchmark runner for spin-move.
 #
 # Compiles baseline and candidate scripts with the same Spinel revision and flags
