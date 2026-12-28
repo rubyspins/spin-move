@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # Handwritten Spinoff transaction booking baseline (same two-write + rollback guarantees).
 require "spinoff"
 

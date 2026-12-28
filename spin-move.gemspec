@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require_relative "lib/spin_move/version"
 
 Gem::Specification.new do |spec|

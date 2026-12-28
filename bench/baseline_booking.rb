@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # Handwritten Ruby booking baseline for isolated operation benchmarks.
 # Same inputs, outcomes, and two-write rollback semantics as the SpinMove candidates:
 #   1. success:      workshop exists, seat open, booking + confirmation both written.
