@@ -35,9 +35,7 @@ require_relative "spin_move/version"
 class SpinMove
   @init_count = (@init_count || 0) + 1
 
-  def self.init_count
-    @init_count
-  end
+  def self.init_count = @init_count
 
   # Raised by Result#value! when called on a failure result.
   class UnwrapError < StandardError
@@ -56,21 +54,13 @@ class SpinMove
       @payload = payload
     end
 
-    def success?
-      @ok
-    end
+    def success? = @ok
 
-    def failure?
-      !@ok
-    end
+    def failure? = !@ok
 
-    def value
-      @ok ? @payload : nil
-    end
+    def value = @ok ? @payload : nil
 
-    def failure
-      @ok ? nil : @payload
-    end
+    def failure = @ok ? nil : @payload
 
     def value!
       return @payload if @ok
@@ -88,35 +78,23 @@ class SpinMove
       return false unless other.is_a?(Result)
       return false unless @ok == other.success?
 
-      @ok ? @payload == other.value : @payload == other.failure
+      @payload == (@ok ? other.value : other.failure)
     end
 
     alias eql? ==
 
-    def hash
-      [@ok, @payload].hash
-    end
+    def hash = [@ok, @payload].hash
 
-    def inspect
-      @ok ? "SpinMove::Success(#{@payload.inspect})" : "SpinMove::Failure(#{@payload.inspect})"
-    end
+    def inspect = @ok ? "SpinMove::Success(#{@payload.inspect})" : "SpinMove::Failure(#{@payload.inspect})"
 
     alias to_s inspect
   end
 
-  def self.success(value = nil)
-    Result.new(true, value)
-  end
+  def self.success(value = nil) = Result.new(true, value)
 
-  def self.failure(reason = nil)
-    Result.new(false, reason)
-  end
+  def self.failure(reason = nil) = Result.new(false, reason)
 
-  def success(value = nil)
-    Result.new(true, value)
-  end
+  def success(value = nil) = Result.new(true, value)
 
-  def failure(reason = nil)
-    Result.new(false, reason)
-  end
+  def failure(reason = nil) = Result.new(false, reason)
 end

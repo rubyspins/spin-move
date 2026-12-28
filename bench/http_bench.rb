@@ -165,6 +165,7 @@ def ps_cpu_sec(pid)
   out, = Open3.capture2("ps", "-o", "time=", "-p", pid.to_s)
   t = out.strip
   return 0.0 if t.empty?
+
   parts = t.split(":")
   parts[0].to_f * 60.0 + parts[1].to_f
 end
@@ -176,6 +177,7 @@ end
 
 def parse_latency_ms(str)
   return 0.0 unless str
+
   if str.end_with?("us") then str.to_f / 1000.0
   elsif str.end_with?("ms") then str.to_f
   elsif str.end_with?("s") then str.to_f * 1000.0
@@ -210,18 +212,30 @@ def bench_once(bin, route, lua: nil)
     c1 = ps_cpu_sec(pid)
     rss = ps_rss_mb(pid)
 
-    rps = out[/Requests\/sec:\s+([0-9.]+)/, 1].to_f
+    rps = out[%r{Requests/sec:\s+([0-9.]+)}, 1].to_f
     p99 = parse_latency_ms(out[/^\s*99%\s+(\S+)/, 1])
     non2xx = out[/Non-2xx or 3xx responses:\s+(\d+)/, 1].to_i
     abort "Unexpected non-2xx responses (#{non2xx}) on #{route}:\n#{out}" if non2xx > 0
 
     cpu_cores = [(c1 - c0) / DURATION.to_f, 0.01].max
-    { rps: rps, cpu_cores: cpu_cores, rps_per_cpu: rps / cpu_cores, p99_ms: p99, rss_mb: rss }
+    { rps:, cpu_cores:, rps_per_cpu: rps / cpu_cores, p99_ms: p99, rss_mb: rss }
   ensure
-    Process.kill("TERM", pid) rescue nil
+    begin
+      Process.kill("TERM", pid)
+    rescue StandardError
+      nil
+    end
     sleep 0.2
-    Process.kill("KILL", pid) rescue nil
-    Process.wait(pid) rescue nil
+    begin
+      Process.kill("KILL", pid)
+    rescue StandardError
+      nil
+    end
+    begin
+      Process.wait(pid)
+    rescue StandardError
+      nil
+    end
     [db_path, "#{db_path}-wal", "#{db_path}-shm"].each { |f| File.delete(f) if File.exist?(f) }
   end
 end
@@ -231,8 +245,8 @@ def stats(arr)
   sorted = arr.sort
   median = n.odd? ? sorted[n / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0
   mean = arr.sum / n.to_f
-  sd = n > 1 ? Math.sqrt(arr.sum { |x| (x - mean) ** 2 } / (n - 1).to_f) : 0.0
-  { mean: mean, median: median, sd: sd, cv: mean == 0.0 ? 0.0 : (sd / mean.abs) * 100.0 }
+  sd = n > 1 ? Math.sqrt(arr.sum { |x| (x - mean)**2 } / (n - 1).to_f) : 0.0
+  { mean:, median:, sd:, cv: mean == 0.0 ? 0.0 : (sd / mean.abs) * 100.0 }
 end
 
 T95 = { 5 => 2.571, 6 => 2.447, 7 => 2.365, 8 => 2.306, 9 => 2.262, 10 => 2.228, 11 => 2.201 }.freeze
@@ -253,17 +267,17 @@ puts
 
 [
   ["POST /api/workshops/1/bookings", "/api/workshops/1/bookings", POST_LUA],
-  ["GET /up", "/up", nil],
+  ["GET /up", "/up", nil]
 ].each do |label, route, lua|
   b_rows = []
   c_rows = []
   PAIRS.times do |i|
     if i.even?
-      b_rows << bench_once(base_bin, route, lua: lua)
-      c_rows << bench_once(cand_bin, route, lua: lua)
+      b_rows << bench_once(base_bin, route, lua:)
+      c_rows << bench_once(cand_bin, route, lua:)
     else
-      c_rows << bench_once(cand_bin, route, lua: lua)
-      b_rows << bench_once(base_bin, route, lua: lua)
+      c_rows << bench_once(cand_bin, route, lua:)
+      b_rows << bench_once(base_bin, route, lua:)
     end
   end
 
@@ -283,10 +297,10 @@ puts
 
   puts "=== #{label} ==="
   puts format("  base: %7.0f req/s (CV=%.1f%%) | %7.0f req/cpu-s (CV=%.1f%%) | p99=%.2fms | rss=%.0fMB",
-              b_rps[:median], b_rps[:cv], b_rcpu[:median], b_rcpu[:cv], b_p99[:median], b_rows.last[:rss_mb])
+    b_rps[:median], b_rps[:cv], b_rcpu[:median], b_rcpu[:cv], b_p99[:median], b_rows.last[:rss_mb])
   puts format("  cand: %7.0f req/s (CV=%.1f%%) | %7.0f req/cpu-s (CV=%.1f%%) | p99=%.2fms | rss=%.0fMB",
-              c_rps[:median], c_rps[:cv], c_rcpu[:median], c_rcpu[:cv], c_p99[:median], c_rows.last[:rss_mb])
+    c_rps[:median], c_rps[:cv], c_rcpu[:median], c_rcpu[:cv], c_p99[:median], c_rows.last[:rss_mb])
   puts format("  req/cpu-s paired delta: mean=%+.2f%% median=%+.2f%% 95%%CI=[%+.2f%%, %+.2f%%] MDE=%.2f%%",
-              ds[:mean], ds[:median], ci_lo, ci_hi, mde)
+    ds[:mean], ds[:median], ci_lo, ci_hi, mde)
   puts
 end

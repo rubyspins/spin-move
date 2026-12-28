@@ -16,7 +16,7 @@ class BookSeat < SpinMove
     end
 
     log << "confirm"
-    success({guest: guest, seat: taken + 1})
+    success({ guest:, seat: taken + 1 })
   end
 end
 
@@ -34,10 +34,10 @@ class PlaceOrder < SpinMove
     @log << "reserve"
     return failure(:out_of_stock) if qty > @stock
 
-    raise RuntimeError, "gateway exploded" if item == "boom"
+    raise "gateway exploded" if item == "boom"
 
     @log << "charge"
-    success({item: item, qty: qty})
+    success({ item:, qty: })
   end
 end
 

@@ -29,24 +29,16 @@ class HandwrittenBookingTx
   def self.book(db, workshop_id, guest, confirm_ok)
     db.transaction(immediate: true) do
       workshop = db[:workshops].where(id: workshop_id).first
-      if workshop.nil?
-        raise HandwrittenRollback.new(HandwrittenResult.new(false, 0, :not_found))
-      end
+      raise HandwrittenRollback.new(HandwrittenResult.new(false, 0, :not_found)) if workshop.nil?
 
-      taken = db[:bookings].where(workshop_id: workshop_id)
-      unless taken.where(guest: guest).empty?
-        raise HandwrittenRollback.new(HandwrittenResult.new(false, 0, :duplicate))
-      end
-      if taken.count >= workshop["seats"]
-        raise HandwrittenRollback.new(HandwrittenResult.new(false, 0, :full))
-      end
+      taken = db[:bookings].where(workshop_id:)
+      raise HandwrittenRollback.new(HandwrittenResult.new(false, 0, :duplicate)) unless taken.where(guest:).empty?
+      raise HandwrittenRollback.new(HandwrittenResult.new(false, 0, :full)) if taken.count >= workshop["seats"]
 
-      booking_id = db[:bookings].insert(workshop_id: workshop_id, guest: guest)
-      unless confirm_ok
-        raise HandwrittenRollback.new(HandwrittenResult.new(false, 0, :confirmation_failed))
-      end
+      booking_id = db[:bookings].insert(workshop_id:, guest:)
+      raise HandwrittenRollback.new(HandwrittenResult.new(false, 0, :confirmation_failed)) unless confirm_ok
 
-      db[:confirmations].insert(booking_id: booking_id, code: "OK")
+      db[:confirmations].insert(booking_id:, code: "OK")
       HandwrittenResult.new(true, booking_id, nil)
     end
   rescue HandwrittenRollback => e

@@ -33,7 +33,7 @@ opts = {
   pairs: 16,
   spinel_root: ENV["SPINEL_ROOT"],
   extra_flags: [],
-  include_dirs: [File.join(ROOT, "lib")],
+  include_dirs: [File.join(ROOT, "lib")]
 }
 
 OptionParser.new do |o|
@@ -66,9 +66,7 @@ def compile_native(spinel, src, out, include_dirs, extra_flags)
   flags = include_dirs.uniq.flat_map { |d| ["-I", d] } + extra_flags
   cmd = [spinel, "-O2", "--strict-require", *flags, src, "-o", out]
   out_s, err_s, st = Open3.capture3(*cmd)
-  unless st.success?
-    abort "Compile failed (#{cmd.join(" ")}):\n#{out_s}\n#{err_s}"
-  end
+  abort "Compile failed (#{cmd.join(" ")}):\n#{out_s}\n#{err_s}" unless st.success?
   out
 end
 
@@ -98,10 +96,11 @@ def t_crit_95(df)
     6 => 2.447, 7 => 2.365, 8 => 2.306, 9 => 2.262, 10 => 2.228,
     11 => 2.201, 12 => 2.179, 13 => 2.160, 14 => 2.145, 15 => 2.131,
     16 => 2.120, 17 => 2.110, 18 => 2.101, 19 => 2.093, 20 => 2.086,
-    24 => 2.064, 29 => 2.045, 30 => 2.042, 40 => 2.021, 60 => 2.000,
+    24 => 2.064, 29 => 2.045, 30 => 2.042, 40 => 2.021, 60 => 2.000
   }
   return table[df] if table.key?(df)
   return 1.96 if df > 60
+
   keys = table.keys.sort
   k = keys.find { |x| x >= df } || 60
   table[k]
@@ -112,9 +111,9 @@ def stats(arr)
   sorted = arr.sort
   median = n.odd? ? sorted[n / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0
   mean = arr.sum / n.to_f
-  var = n > 1 ? arr.sum { |x| (x - mean) ** 2 } / (n - 1).to_f : 0.0
+  var = n > 1 ? arr.sum { |x| (x - mean)**2 } / (n - 1).to_f : 0.0
   sd = Math.sqrt(var)
-  { n: n, mean: mean, median: median, sd: sd, cv_pct: mean == 0.0 ? 0.0 : (sd / mean.abs) * 100.0 }
+  { n:, mean:, median:, sd:, cv_pct: mean == 0.0 ? 0.0 : (sd / mean.abs) * 100.0 }
 end
 
 spinel = resolve_spinel(opts[:spinel_root])
@@ -124,10 +123,16 @@ puts "Flags:  -O2 --strict-require #{opts[:extra_flags].join(" ")}".strip
 puts "Pairs:  #{opts[:pairs]} (ABBA alternating), iters=#{opts[:iters]}, warmup=#{opts[:warmup]}"
 puts
 
-base_bin = compile_native(spinel, opts[:baseline], File.join(BUILD_DIR, File.basename(opts[:baseline], ".rb")), opts[:include_dirs], opts[:extra_flags])
+base_bin = compile_native(spinel, opts[:baseline], File.join(BUILD_DIR, File.basename(opts[:baseline], ".rb")), opts[:include_dirs],
+  opts[:extra_flags])
 cand_src = opts[:calibrate] ? opts[:baseline] : opts[:candidate]
 abort "Pass --calibrate or --candidate PATH" unless cand_src
-cand_bin = opts[:calibrate] ? base_bin : compile_native(spinel, cand_src, File.join(BUILD_DIR, File.basename(cand_src, ".rb")), opts[:include_dirs], opts[:extra_flags])
+cand_bin = if opts[:calibrate]
+             base_bin
+           else
+             compile_native(spinel, cand_src, File.join(BUILD_DIR, File.basename(cand_src, ".rb")), opts[:include_dirs],
+               opts[:extra_flags])
+           end
 
 overall_ok = true
 
@@ -181,11 +186,11 @@ opts[:modes].each do |mode|
             end
 
   puts format("mode=%-8s base=%7.3f ns/op (CV=%.2f%%)  cand=%7.3f ns/op (CV=%.2f%%)",
-              mode, bs[:median], bs[:cv_pct], cs[:median], cs[:cv_pct])
+    mode, bs[:median], bs[:cv_pct], cs[:median], cs[:cv_pct])
   puts format("              paired delta: mean=%+.2f%% median=%+.2f%% 95%%CI=[%+.2f%%, %+.2f%%] MDE=%.2f%%",
-              ds[:mean], ds[:median], ci_lo, ci_hi, mde)
+    ds[:mean], ds[:median], ci_lo, ci_hi, mde)
   puts format("              CRuby alloc/op: base=%.2f cand=%.2f  checksum=%d  => %s",
-              base_alloc, cand_alloc, expected_cs, verdict)
+    base_alloc, cand_alloc, expected_cs, verdict)
 end
 
 exit(overall_ok ? 0 : 1)

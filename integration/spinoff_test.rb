@@ -22,15 +22,15 @@ class BookWithConfirmation < SpinMove
       workshop = db[:workshops].where(id: workshop_id).first
       next failure(:not_found) if workshop.nil?
 
-      taken = db[:bookings].where(workshop_id: workshop_id)
-      next failure(:duplicate) unless taken.where(guest: guest).empty?
+      taken = db[:bookings].where(workshop_id:)
+      next failure(:duplicate) unless taken.where(guest:).empty?
       next failure(:full) if taken.count >= workshop["seats"]
 
-      booking_id = db[:bookings].insert(workshop_id: workshop_id, guest: guest)
+      booking_id = db[:bookings].insert(workshop_id:, guest:)
       next failure(:confirmation_failed) unless confirm_ok
 
-      conf_id = db[:confirmations].insert(booking_id: booking_id, code: "OK-#{booking_id}")
-      success({booking_id: booking_id, confirmation_id: conf_id})
+      conf_id = db[:confirmations].insert(booking_id:, code: "OK-#{booking_id}")
+      success({ booking_id:, confirmation_id: conf_id })
     end
   end
 end
@@ -57,7 +57,7 @@ outer_res = SpinMove::Spinoff.transaction(db, immediate: true) do
     db[:bookings].insert(workshop_id: w2, guest: "Di")
     next SpinMove.failure(:inner_abort)
   end
-  SpinMove.success({outer: b_outer, inner: inner_res.failure})
+  SpinMove.success({ outer: b_outer, inner: inner_res.failure })
 end
 w2_guests = db[:bookings].where(workshop_id: w2).order(:id).all.map { |r| r["guest"] }
 puts "nested_inner_rollback=#{outer_res.success?}:#{outer_res.value[:inner]}:guests=#{w2_guests.join(",")}"
@@ -70,6 +70,7 @@ outer_fail = SpinMove::Spinoff.transaction(db, immediate: true) do
     SpinMove.success(:inner_ok)
   end
   next SpinMove.failure(:outer_abort) if inner_ok.success?
+
   SpinMove.success(:never)
 end
 w2_guests_after = db[:bookings].where(workshop_id: w2).order(:id).all.map { |r| r["guest"] }
@@ -79,7 +80,7 @@ puts "nested_outer_rollback=#{outer_fail.failure?}:#{outer_fail.failure}:guests=
 begin
   SpinMove::Spinoff.transaction(db, immediate: true) do
     db[:bookings].insert(workshop_id: w2, guest: "Fay")
-    raise RuntimeError, "disk full"
+    raise "disk full"
   end
   puts "exc=missed"
 rescue RuntimeError => e
