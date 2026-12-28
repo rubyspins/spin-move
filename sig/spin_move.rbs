@@ -5,19 +5,34 @@
 # wrong program there. Keep them in step with lib/: bin/verify validates them with
 # `rbs -I sig validate` and builds the parity test with them under `--strict-rbs` and
 # `-DSP_RBS_CHECK`.
-#
-# A parameter the code checks itself stays typed for its callers, and the check stays in
-# the code: label still raises ArgumentError for nil, which every signed slot accepts.
-module SpinMove
+class SpinMove
   VERSION: String
 
-  # How many times the library body has run (1 once loaded, whatever the require order).
+  class UnwrapError < StandardError
+    attr_reader failure: untyped
+
+    def initialize: (untyped failure, ?String? message) -> void
+  end
+
+  class Result
+    def initialize: (bool ok, untyped payload) -> void
+    def success?: () -> bool
+    def failure?: () -> bool
+    def value: () -> untyped
+    def failure: () -> untyped
+    def value!: () -> untyped
+    def value_or: (?untyped default) ?{ (untyped) -> untyped } -> untyped
+    def ==: (untyped other) -> bool
+    alias eql? ==
+    def hash: () -> Integer
+    def inspect: () -> String
+    alias to_s inspect
+  end
+
   def self.init_count: () -> Integer
+  def self.success: (?untyped value) -> Result
+  def self.failure: (?untyped reason) -> Result
 
-  # The name trimmed and upcased, with "!". Raises ArgumentError for nil or a blank name.
-  def self.label: (String name) -> String
-
-  # The non-empty tags, trimmed, joined with separator. nil tags are skipped. Raises
-  # ArgumentError unless tags is an Array.
-  def self.join_tags: (Array[untyped] tags, ?String separator) -> String
+  def success: (?untyped value) -> Result
+  def failure: (?untyped reason) -> Result
 end
