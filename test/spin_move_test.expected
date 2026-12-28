@@ -1,4 +1,4 @@
-version=0.1.0
+version=0.1.1
 init_count=1
 ok=true,false,ルビー,nil,ルビー,ルビー
 err=false,true,nil,missing,x,got:missing
