@@ -36,3 +36,15 @@ Two `dry-operation`-style `step` prototypes were benchmarked against `bench/expl
 | `step` (`raise`/`rescue`) | +367.22% (41.1 ns/op) | +651.01% (88.7 ns/op) | +838.03% (98.3 ns/op) | 3.00–4.00 | FAIL (omitted) |
 
 Because `step` requires per-step `Result` wrapping/unwrapping and frame setup (`setjmp`/`longjmp`), it could not match explicit Ruby and was omitted from `spin-move`.
+
+## Spin Road HTTP benchmark (`wrk -t2 -c16 -d5s`, 6 ABBA pairs)
+
+Measured on Spinel `1a2e31e8db51` (`-O2 --strict-require`, pinned by Spin Road 0.16.0) with `bench/http_bench.rb`, comparing a handwritten two-write Road booking server (`3534 KiB`) against the same server using `SpinMove` + `SpinMove::Spinoff` (`3566 KiB`) on WAL SQLite:
+
+| Route | Baseline req/cpu-s | `SpinMove` req/cpu-s | Paired mean delta | 95% CI | MDE | RSS (base / cand) |
+| --- | ---: | ---: | ---: | --- | ---: | --- |
+| `POST /api/workshops/1/bookings` | 14,862 | 14,518 | +0.02% (median +1.30%) | [-8.25%, +8.29%] | 11.01% | 11 MB / 11 MB |
+| `GET /up` (unrelated route) | 62,764 | 62,812 | -1.55% (median -1.32%) | [-7.14%, +4.04%] | 7.44% | 10 MB / 10 MB |
+
+No measurable regression on the booking endpoint or the unrelated `/up` route.
+
