@@ -25,6 +25,7 @@ Gem::Specification.new do |spec|
     "spin.toml",
     "spin-move.rb",
     "spin_move.rb",
+    "spin_move/spinoff.rb",
     *Dir.glob("lib/**/*.rb", base: __dir__).sort,
     *Dir.glob("sig/**/*.rbs", base: __dir__).sort,
   ].uniq

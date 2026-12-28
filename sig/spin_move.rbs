@@ -35,4 +35,19 @@ class SpinMove
 
   def success: (?untyped value) -> Result
   def failure: (?untyped reason) -> Result
+
+  interface _SpinoffDatabase
+    def transaction: (?immediate: bool, ?rollback: bool, ?isolation: untyped) { () -> untyped } -> untyped
+  end
+
+  module Spinoff
+    class Rollback < Exception
+      attr_reader result: Result
+
+      def initialize: (Result result) -> void
+    end
+
+    def self.transaction: (_SpinoffDatabase db, ?immediate: bool, ?rollback: bool, ?isolation: untyped) { () -> untyped } -> untyped
+    def transaction: (_SpinoffDatabase db, ?immediate: bool, ?rollback: bool, ?isolation: untyped) { () -> untyped } -> untyped
+  end
 end

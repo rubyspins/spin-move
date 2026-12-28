@@ -1,0 +1,7 @@
+late=true:confirmation_failed:bookings=0:confs=0
+commit=true:b=1:c=1:bookings=1:confs=1
+refusals=duplicate,full,not_found:bookings=1
+nested_inner_rollback=true:inner_abort:guests=Cy
+nested_outer_rollback=true:outer_abort:guests=Cy:confs=1
+exc=disk full:guests=Cy
+forced_rollback=true:rolled:guests=Cy

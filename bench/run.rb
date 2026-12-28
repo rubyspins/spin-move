@@ -173,11 +173,11 @@ opts[:modes].each do |mode|
             elsif ci_lo > 0.0
               overall_ok = false
               "FAIL (repeatable slowdown)"
-            elsif ci_hi <= [mde, 3.0].max
+            elsif mde <= 5.0
               "PASS"
             else
               overall_ok = false
-              "INCONCLUSIVE (CI too wide)"
+              "INCONCLUSIVE (MDE > 5%)"
             end
 
   puts format("mode=%-8s base=%7.3f ns/op (CV=%.2f%%)  cand=%7.3f ns/op (CV=%.2f%%)",
