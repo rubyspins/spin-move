@@ -69,6 +69,7 @@ while s < samples
   w1 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
   cpu_ns = ((c1 - c0) * 1_000_000_000.0) / iters
   wall_ms = (w1 - w0) * 1000.0
-  puts "sample=#{s} ns_per_op=#{format("%.3f", cpu_ns)} cpu_ms=#{format("%.2f", (c1 - c0) * 1000.0)} wall_ms=#{format("%.2f", wall_ms)} checksum=#{cs}"
+  puts "sample=#{s} ns_per_op=#{format("%.3f",
+    cpu_ns)} cpu_ms=#{format("%.2f", (c1 - c0) * 1000.0)} wall_ms=#{format("%.2f", wall_ms)} checksum=#{cs}"
   s += 1
 end

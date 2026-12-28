@@ -29,14 +29,13 @@ class SpinMove
 
     # Direct yield (no &block capture) so Spinel inlines the block with zero Proc allocation.
     def transaction(db, immediate: false, rollback: false, isolation: nil)
-      db.transaction(immediate: immediate, rollback: rollback, isolation: isolation) do
+      db.transaction(immediate:, rollback:, isolation:) do
         result = yield
         if result.instance_of?(SpinMove::Result) && result.failure?
-          if RUBY_ENGINE == "spinel"
-            raise Rollback.new(result)
-          else
-            raise Rollback.new(result), "spin-move rollback", EMPTY_BACKTRACE
-          end
+          raise Rollback.new(result) if RUBY_ENGINE == "spinel"
+
+          raise Rollback.new(result), "spin-move rollback", EMPTY_BACKTRACE
+
         end
 
         result

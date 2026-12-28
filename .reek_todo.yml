@@ -1,0 +1,8 @@
+# What reek found when spin-lint was added. Written by spin-lint --todo: fix and remove, don't add.
+detectors:
+  BooleanParameter:
+    exclude:
+    - SpinMove::Spinoff#transaction
+  UncommunicativeMethodName:
+    exclude:
+    - t_crit_95

@@ -13,14 +13,14 @@ class SpinMoveBookingTx < SpinMove
       workshop = db[:workshops].where(id: workshop_id).first
       next failure(:not_found) if workshop.nil?
 
-      taken = db[:bookings].where(workshop_id: workshop_id)
-      next failure(:duplicate) unless taken.where(guest: guest).empty?
+      taken = db[:bookings].where(workshop_id:)
+      next failure(:duplicate) unless taken.where(guest:).empty?
       next failure(:full) if taken.count >= workshop["seats"]
 
-      booking_id = db[:bookings].insert(workshop_id: workshop_id, guest: guest)
+      booking_id = db[:bookings].insert(workshop_id:, guest:)
       next failure(:confirmation_failed) unless confirm_ok
 
-      db[:confirmations].insert(booking_id: booking_id, code: "OK")
+      db[:confirmations].insert(booking_id:, code: "OK")
       success(booking_id)
     end
   end
