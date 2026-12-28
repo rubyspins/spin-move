@@ -219,15 +219,22 @@ end
 def consumer_script(require_spelling, const_name)
   <<~RUBY
     require "#{require_spelling}"
+    class ConsumerOp < #{const_name}
+      def self.call(name)
+        return failure(:blank) if name.nil? || name.strip.empty?
+        success(name.strip)
+      end
+    end
     puts "version=\#{#{const_name}::VERSION}"
-    puts "ascii=\#{#{const_name}.label("ruby")}"
-    puts "unicode=\#{#{const_name}.label("ルビー ruby")}"
-    puts "tags=\#{#{const_name}.join_tags(["ruby", "", "ルビー", nil, "native"])}"
+    ok = ConsumerOp.call("  ルビー  ")
+    err = ConsumerOp.call("   ")
+    puts "ok=\#{ok.success?}:\#{ok.value!}"
+    puts "err=\#{err.failure?}:\#{err.failure}:\#{err.value_or("fallback")}"
     begin
-      #{const_name}.label("   ")
-      puts "blank_error=missed"
-    rescue ArgumentError => e
-      puts "blank_error=\#{e.message}"
+      err.value!
+      puts "unwrap=missed"
+    rescue #{const_name}::UnwrapError => e
+      puts "unwrap=\#{e.failure}"
     end
   RUBY
 end
