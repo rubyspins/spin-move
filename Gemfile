@@ -4,5 +4,5 @@ gemspec
 
 # bin/lint
 group :lint do
-  gem "spin-lint", github: "rubyspins/spin-lint", branch: "feat/spin-strict", require: false
+  gem "spin-lint", "~> 0.3", require: false
 end
