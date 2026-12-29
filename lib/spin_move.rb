@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+# strict: true
 
 require_relative "spin_move/version"
 
@@ -78,6 +79,7 @@ class SpinMove
       return false unless other.is_a?(Result)
       return false unless @ok == other.success?
 
+      # strict: allow a payload may be anything, and so may what it is compared with
       @payload == (@ok ? other.value : other.failure)
     end
 
