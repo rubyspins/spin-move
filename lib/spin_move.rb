@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require_relative "spin_move/version"
 
 # Business operations for Ruby, with success and failure results.
